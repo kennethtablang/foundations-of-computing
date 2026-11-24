@@ -9,6 +9,38 @@ export interface Flashcard {
 const c = (topic: Topic, front: string, back: string): Flashcard => ({ topic, front, back });
 
 export const flashcards: Flashcard[] = [
+  // ── Handout 01 (from the Prelim paper) ─────────────────────────────
+  c("01", "Babylonian numerals", "Only two symbols: one for 1 and one for 10 (cuneiform)."),
+  c("01", "Clay cuneiform tablet", "Babylonian tablets with tables for operations such as squares, cubes and square roots."),
+  c("01", "Abacus", "Assisted with counting and simple calculations in the Babylonian civilization."),
+  c("01", "Egyptian numerals", "A base 10 system of hieroglyphs. 100 = coil of rope, 1,000 = lotus flower, 10,000 = finger."),
+  c("01", "Rhind Papyrus", "Egyptian papyrus with all types of geometric problems, used to train students for the Pharaoh's building program."),
+  c("01", "Greeks", "Contributed to mathematics through works on geometry."),
+  c("01", "Romans", "Influenced by Greek culture and mathematics. Their numbers are a sequence of letters (I, V, X…)."),
+  c("01", "Islamic influence", "Continued the Greeks' achievements, especially in algebra."),
+  c("01", "Pythagoras", "Learned Egyptian mathematics, created a secret society, credited with the Pythagorean theorem. NOT Euclidean geometry."),
+  c("01", "George Boole", "Wrote The Mathematical Analysis of Logic and developed Boolean algebra. Did NOT design the Difference Engine."),
+  c("01", "Boolean algebra", "Considered the foundation of modern computing."),
+  c("01", "Wilhelm Leibniz", "Pioneer of mechanical calculation; designed the Step Reckoner using binary. NOT the first fully functional computer."),
+  c("01", "Difference Engine", "Babbage's machine for computing polynomial functions to produce math tables. Completed by Swedish engineers; worked in 1853."),
+  c("01", "Difference Engine trap", "It was more advanced than the Pascaline and Step Reckoner, but NOT the first calculator for basic arithmetic."),
+  c("01", "Katherine Johnson", "Hired as a human computer to compute complex space travel calculations."),
+  c("01", "COBOL", "Common Business-Oriented Language (1959, not the 1970s). Standard business language adopted by military and private sectors."),
+  // ── Handout 02 (from the Prelim paper) ─────────────────────────────
+  c("02", "Automatic Teller Machine", "Lets users deposit and withdraw money anywhere and anytime."),
+  c("02", "Computing in banking", "ATMs, tracking financial market activity, tellers easily managing files and accounts."),
+  c("02", "Blended learning", "Combines electronic and traditional teaching for accurate, focused learning."),
+  c("02", "Computing in education", "Online degrees and courses, accessible and quality education, faster delivery of higher education."),
+  c("02", "Computing in government", "Faster customer experience, more reliable work, more accurate results. Less time on paperwork."),
+  c("02", "Computing in healthcare", "Patient records easily available, faster diagnoses, medical history stored in a database."),
+  c("02", "Cloud computing", "Delivers readily available, on-demand computing services over the internet, as convenient as household utilities."),
+  c("02", "Edge computing", "Computer infrastructures that are close to the data sources."),
+  c("02", "Fog computing", "Local data analytics and management; distributes real-time data insights to customers in different areas."),
+  c("02", "Virtualization", "Detaches software from hardware by converting physical devices to logical files. Servers, desktops, storage."),
+  c("02", "Big Data", "The increasing amount of digital information, collected and analyzed at ever-increasing rates."),
+  c("02", "Artificial intelligence", "Can change and end the world; drives digital transformation; used in facial and voice recognition."),
+  c("02", "Internet of Things", "A network of physical objects that automatically share data over the internet."),
+  c("02", "Sophia the Robot", "A physical humanoid robot by Hanson Robotics, activated February 2016."),
   // ── Handout 03 ─────────────────────────────────────────────────────
   c("03", "Computer", "A programmable computing device that can process, store, and retrieve data according to software instructions."),
   c("03", "Original meaning of \"computer\"", "A person who manually carried out calculations, not a machine."),

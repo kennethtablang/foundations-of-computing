@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, CloseIcon } from "@/components/Icons";
-import { questions } from "@/data/questions";
-import { TOPICS, type Kind, type Level, type Question, type Topic } from "@/data/types";
+import { ChevronLeft, CloseIcon, ExamIcon, ListIcon } from "@/components/Icons";
+import { pastExams, pastExamsBy } from "@/data/past-exams";
+import { bankQuestions, questions } from "@/data/questions";
+import { EXAM_TITLES, EXAM_TOPICS, EXAMS, TOPICS, type ExamName, type Kind, type Level, type Question, type Topic } from "@/data/types";
 import { shuffle } from "@/lib/shuffle";
 import { KEYS, load, save, type Attempt } from "@/lib/storage";
 
@@ -47,6 +48,34 @@ function build(pool: Question[], count: number): Item[] {
   });
 }
 
+/** A past paper exactly as printed: same item order, same A–D letters. */
+function buildPaper(exam: ExamName): Item[] {
+  return pastExamsBy[exam].map((q) => {
+    const choices = [...q.src!.choices];
+    return { q, choices, answer: choices.indexOf(q.a) };
+  });
+}
+
+/**
+ * Final exam mock, 35 items like the real papers: the final covers Handouts 07–08
+ * plus all past topics, so about half is 07–08 and half is review.
+ */
+const FINAL_MIX: { take: number; from: (q: Question) => boolean }[] = [
+  { take: 9, from: (q) => !q.src && q.topic === "07" },
+  { take: 9, from: (q) => !q.src && q.topic === "08" },
+  ...EXAMS.map((e) => ({ take: 3, from: (q: Question) => q.src?.exam === e })),
+  ...(["03", "04", "05", "06"] as const).map((t) => ({ take: 2, from: (q: Question) => !q.src && q.topic === t })),
+];
+const FINAL_SIZE = FINAL_MIX.reduce((n, m) => n + m.take, 0);
+
+function buildFinal(): Item[] {
+  const all = [...pastExams, ...bankQuestions];
+  const picked = FINAL_MIX.flatMap((m) => shuffle(all.filter(m.from)).slice(0, m.take));
+  return build(picked, 0);
+}
+
+const srcLabel = (q: Question) => (q.src ? `${EXAM_TITLES[q.src.exam]} #${q.src.no}` : null);
+
 function Segmented<T extends string | number>({
   value, options, onChange, label,
 }: { value: T; options: { v: T; t: string }[]; onChange: (v: T) => void; label: string }) {
@@ -66,6 +95,7 @@ export default function ExamRunner() {
   const [current, setCurrent] = useState(0);
   const [finished, setFinished] = useState(false);
   const [onlyWrong, setOnlyWrong] = useState(false);
+  const [label, setLabel] = useState<string>("custom");
 
   useEffect(() => setSettings({ ...DEFAULTS, ...load<Partial<Settings>>(KEYS.examSettings, {}) }), []);
 
@@ -76,7 +106,8 @@ export default function ExamRunner() {
     save(KEYS.examSettings, next);
   };
 
-  const start = (list: Item[]) => {
+  const start = (list: Item[], what = settings.topic as string) => {
+    setLabel(what);
     setItems(list);
     setAnswers(list.map(() => null));
     setCurrent(0);
@@ -88,7 +119,7 @@ export default function ExamRunner() {
   const finish = () => {
     if (!items) return;
     const score = items.reduce((n, it, i) => n + (answers[i] === it.answer ? 1 : 0), 0);
-    const attempt: Attempt = { date: Date.now(), score, total: items.length, level: settings.level, topic: settings.topic };
+    const attempt: Attempt = { date: Date.now(), score, total: items.length, level: settings.level, topic: label };
     save(KEYS.attempts, [attempt, ...load<Attempt[]>(KEYS.attempts, [])].slice(0, 50));
     setFinished(true);
     window.scrollTo({ top: 0 });
@@ -100,9 +131,40 @@ export default function ExamRunner() {
     return (
       <>
         <h1 className="large-title">Exam Training</h1>
-        <p className="subtitle">Pick your settings. Questions and choices are shuffled every time.</p>
+        <p className="subtitle">Get ready for the finals: Handouts 07–08 plus everything from the past exams.</p>
 
-        <div className="section-label">Handout</div>
+        <div className="section-label">Mode</div>
+        <Segmented label="Mode" value={settings.mode} onChange={(mode) => update({ mode })}
+          options={[{ v: "practice", t: "Practice" }, { v: "exam", t: "Exam" }]} />
+        <p className="muted small" style={{ margin: "8px 16px 0", lineHeight: 1.4 }}>
+          {settings.mode === "practice"
+            ? "Practice shows whether you're right, with an explanation, after each answer."
+            : "Exam hides answers until you submit, like a real test."}
+        </p>
+
+        <div className="section-label">Final exam prep</div>
+        <div className="glass list">
+          <button className="list-item" onClick={() => start(buildFinal(), "final")}>
+            <span className="app-icon" style={{ background: "linear-gradient(160deg,#ff6482,#ff2d55)" }}><ExamIcon /></span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 600, fontSize: 17 }}>Final Exam Mock</div>
+              <div className="muted small">{FINAL_SIZE} items · half Handouts 07–08, half past topics and real past-exam items</div>
+            </span>
+            <span className="chev">›</span>
+          </button>
+          {EXAMS.map((e) => (
+            <button key={e} className="list-item" onClick={() => start(buildPaper(e), e)}>
+              <span className="app-icon" style={{ background: "linear-gradient(160deg,#ffcc00,#ff9500)" }}><ListIcon /></span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 17 }}>{EXAM_TITLES[e]} paper</div>
+                <div className="muted small">35 items as printed · {EXAM_TOPICS[e]}</div>
+              </span>
+              <span className="chev">›</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="section-label" style={{ marginTop: 28 }}>Custom practice · Handout</div>
         <Segmented label="Handout" value={settings.topic} onChange={(topic) => update({ topic })}
           options={[{ v: "both" as TopicOpt, t: "All" }, ...TOPICS.map((v) => ({ v, t: v }))]} />
 
@@ -117,15 +179,11 @@ export default function ExamRunner() {
         <div className="section-label">Number of questions</div>
         <Segmented label="Number of questions" value={settings.count} onChange={(count) => update({ count })}
           options={[10, 20, 30, 50, 0].map((v) => ({ v, t: v === 0 ? "All" : String(v) }))} />
-
-        <div className="section-label">Mode</div>
-        <Segmented label="Mode" value={settings.mode} onChange={(mode) => update({ mode })}
-          options={[{ v: "practice", t: "Practice" }, { v: "exam", t: "Exam" }]} />
-        <p className="muted small" style={{ margin: "8px 16px 0", lineHeight: 1.4 }}>
-          {settings.mode === "practice"
-            ? "Practice shows whether you're right, with an explanation, after each answer."
-            : "Exam hides answers until you submit, like a real test."}
-        </p>
+        {(settings.topic === "01" || settings.topic === "02") && (
+          <p className="muted small" style={{ margin: "8px 16px 0", lineHeight: 1.4 }}>
+            Handouts 01–02 aren't in the materials, so their questions come from the Prelim paper.
+          </p>
+        )}
 
         <div className="glass hero" style={{ marginTop: 24 }}>
           <div className="row">
@@ -178,7 +236,7 @@ export default function ExamRunner() {
           </div>
           <div className="stack" style={{ marginTop: 18 }}>
             {wrongItems.length > 0 && (
-              <button className="btn btn-primary btn-block" onClick={() => start(build(wrongItems.map((it) => it.q), 0))}>
+              <button className="btn btn-primary btn-block" onClick={() => start(build(wrongItems.map((it) => it.q), 0), label)}>
                 Retry {wrongItems.length} missed question{wrongItems.length > 1 ? "s" : ""}
               </button>
             )}
@@ -199,6 +257,7 @@ export default function ExamRunner() {
                 <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
                   <span className="muted small" style={{ fontWeight: 600 }}>#{i + 1}</span>
                   <span className={`badge badge-${it.q.level}`}>{LEVEL_LABEL[it.q.level]}</span>
+                  {srcLabel(it.q) && <span className="badge badge-exam">{srcLabel(it.q)}</span>}
                   <span className="spacer" />
                   <span style={{ fontWeight: 700, color: answers[i] === it.answer ? "var(--green)" : "var(--red)" }}>
                     {answers[i] === it.answer ? "Correct" : answers[i] === null ? "Skipped" : "Wrong"}
@@ -255,6 +314,7 @@ export default function ExamRunner() {
           <span className={`badge badge-${it.q.level}`}>{LEVEL_LABEL[it.q.level]}</span>
           <span className="badge badge-kind">{it.q.kind === "situational" ? "Situational" : "Factual"}</span>
           <span className="badge badge-topic">Handout {it.q.topic}</span>
+          {srcLabel(it.q) && <span className="badge badge-exam">{srcLabel(it.q)}</span>}
         </div>
         <p className="qtext">{it.q.q}</p>
       </section>

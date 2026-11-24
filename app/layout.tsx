@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "IT Reviewer",
-  description: "Flashcards, reviewer notes, and a 600-question practice exam for Handouts 03 to 08.",
+  description: "Final exam reviewer for IT2221: flashcards, notes, past exam papers, and 765 practice questions for Handouts 01 to 08.",
   appleWebApp: { capable: true, title: "IT Reviewer", statusBarStyle: "black-translucent" },
 };
 

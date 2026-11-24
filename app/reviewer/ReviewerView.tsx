@@ -6,7 +6,7 @@ import { notes } from "@/data/notes";
 import { TOPIC_TITLES, TOPICS, type Topic } from "@/data/types";
 
 export default function ReviewerView() {
-  const [topic, setTopic] = useState<Topic>("03");
+  const [topic, setTopic] = useState<Topic>("07");
   return (
     <>
       <div className="glass segmented" role="group" aria-label="Handout" style={{ marginBottom: 16 }}>

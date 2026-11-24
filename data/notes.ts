@@ -6,6 +6,82 @@ export interface NoteSection {
 }
 
 export const notes: Record<Topic, NoteSection[]> = {
+  "01": [
+    {
+      title: "About Handouts 01–02",
+      points: [
+        "These notes are rebuilt from the **Prelim exam paper**, since Handouts 01–02 are not in the materials folder. Each fact below is one the Prelim actually tested.",
+      ],
+    },
+    {
+      title: "Ancient number systems",
+      points: [
+        "**Babylonians**: used only **two symbols**, for **1 and 10** (cuneiform).",
+        "• **Clay cuneiform tablets** hold tables for operations such as **squares, cubes and square roots**.",
+        "• The **abacus** assisted with counting and simple calculations.",
+        "**Egyptians**: a **base 10** system with hieroglyphs. **100 = coil of rope**; 1,000 = lotus flower; 10,000 = finger.",
+        "• The **Rhind Papyrus** has all types of **geometric problems** that let students take part in the **Pharaoh's building program**.",
+        "**Greeks**: contributed to mathematics through **geometry**.",
+        "**Romans**: **influenced by Greek culture and mathematics**; their numbers are a **sequence of letters** (I, V, X, L, C, D, M).",
+        "**Islamic influence**: **continued the Greeks' achievements in algebra**.",
+      ],
+    },
+    {
+      title: "Pythagoras and George Boole",
+      points: [
+        "**Pythagoras**: became familiar with **Egyptian mathematics**, created a **secret society**, and is credited with the **Pythagorean theorem**. Trap: he did NOT theorize Euclidean geometry (that's Euclid).",
+        "**George Boole**: wrote **The Mathematical Analysis of Logic** and developed **Boolean algebra**, the **foundation of modern computing**. He used the operators (+, −, ×) in logic.",
+        "Trap: Boole did NOT design the Difference Engine (that's **Charles Babbage**).",
+      ],
+    },
+    {
+      title: "Mechanical calculators",
+      points: [
+        "**Pascaline** (Pascal) and **Step Reckoner** (Leibniz) came first and already did basic arithmetic.",
+        "**Wilhelm Leibniz**: a **pioneer in mechanical calculation**; designed the **Step Reckoner** using **binary** mathematics. Trap: he did NOT build the first fully functional computer.",
+        "**Difference Engine** (Babbage): produced **mathematical tables** by computing **polynomial functions**. More advanced than the Pascaline and Step Reckoner; a working one was **completed by Swedish engineers** and worked in **1853**.",
+        "Trap: it was NOT the first calculator to run basic arithmetic.",
+      ],
+    },
+    {
+      title: "People in computing",
+      points: [
+        "**Katherine Johnson**: hired as a **human computer** to compute complex **space travel** calculations.",
+        "**Grace Hopper**: linked to **COBOL**, short for **Common Business-Oriented Language**. It was promoted as the **standard language for business** and adopted by the **military and private sectors**.",
+        "Trap: COBOL came out in **1959**, NOT the 1970s.",
+        "Distractors you may see: **Gladys Mae West** (GPS) and **Ada Lovelace** (first algorithm).",
+      ],
+    },
+  ],
+  "02": [
+    {
+      title: "Impact of computing on industries",
+      points: [
+        "**Banking**: the **ATM** lets users deposit and withdraw **anywhere, anytime**. Computing also tracks **financial market** activity and helps tellers **manage files and accounts**.",
+        "**Education**: degrees and courses held **online**, **accessible and quality** education, and **faster delivery** of higher education. **Blended learning** combines **electronic and traditional** teaching. Trap: it did NOT restrict students to blended learning.",
+        "**Government**: **faster** customer experience and more **reliable** and **accurate** services. Trap: it does NOT add time to paperwork.",
+        "**Healthcare**: patient records easily available, **faster diagnoses**, and medical history stored in a **database**. Trap: it does NOT prevent the use of hardware.",
+      ],
+    },
+    {
+      title: "Cloud, edge, fog, virtualization",
+      points: [
+        "**Cloud computing**: delivers readily available, **on-demand** computing services **over the internet**. It made IT as convenient as **household utilities**, stores data **in a cloud**, and delivers **measured** services.",
+        "**Edge computing**: infrastructure **close to the data sources**.",
+        "**Fog computing**: **local data analytics and management**; distributes **real-time data insights** to customers in different areas.",
+        "**Virtualization**: **detaches software from hardware** by turning physical devices into **logical files**. Applies to **servers, desktops and storage**, and is the concept behind **cloud computing**.",
+      ],
+    },
+    {
+      title: "Big Data, AI, IoT, robots",
+      points: [
+        "**Big Data**: the **increasing amount of digital information**, collected and analyzed at **ever-increasing rates**. Used in education, healthcare and banking. Trap: it is NOT the concept behind cloud computing.",
+        "**Artificial Intelligence**: seen as the technology that can **change and end the world**, and a **driving force** of digital transformation in ICT. Used in **facial and voice recognition**.",
+        "**Internet of Things (IoT)**: a **network of physical objects** that automatically **share data over the internet**. Trap: this is NOT AI.",
+        "**Sophia the Robot**: a **physical** humanoid robot by **Hanson Robotics**, activated **February 2016**. Alexa, Siri and Cortana are software assistants with no body.",
+      ],
+    },
+  ],
   "03": [
     {
       title: "What is a computer?",
@@ -68,6 +144,19 @@ export const notes: Record<Topic, NoteSection[]> = {
         "**iOS**: Apple; developed from **Mac OS X in 2007**; multitasking in **2010 (iOS 4.0)**.",
       ],
     },
+    {
+      title: "Seen on the past exam",
+      points: [
+        "Microprocessors (Intel P4004) = **4th** generation. The **3rd** generation used integrated circuits.",
+        "**Transistors** were smaller and cheaper than vacuum tubes, not the reverse.",
+        "\"Integrates a product of two functions\" = **Thomson & Kelvin**, NOT the Differential Analyzer. **150 motors** = Differential Analyzer.",
+        "The **CPU** has 3 main components. A **computer system** has 3 key components and is NOT a single device. \"Three-terminal\" describes a transistor.",
+        "**Control unit** = keeps the data flow and transfers commands. **ALU** = calculates only when necessary. **Input unit** = converts commands to digital language. **Memory unit** = pre-existing programs transmit data.",
+        "Abstraction = OS **advantage**. High cost, volatility, threats = **disadvantages**.",
+        "**Android** = Google + Open Handset Alliance (not Yahoo), late 2008. **iOS** = Apple mobile. **Mac OS** = Macintosh desktop. **Windows** does NOT dominate smartphones.",
+        "Output: **monitor** (displays), **plotter**. Input: trackball, scanner, joystick. **1 byte = 8 bits**.",
+      ],
+    },
   ],
   "04": [
     {
@@ -120,6 +209,17 @@ export const notes: Record<Topic, NoteSection[]> = {
         "**Information**: e-books, search engines like Google. Risk: fake news and misinformation. **Fact-check with reputable sources.**",
         "**Entertainment**: Facebook, Twitter, Twitch, YouTube Gaming, Netflix, Disney+, Spotify, Apple Music. Risk: lack of human connection and fatigue. **Limit your time.**",
         "**Education**: COVID-19 lockdowns brought video classes and the **NEO eLMS**. Risk: over-reliance. **Focused learning and supervision.**",
+      ],
+    },
+    {
+      title: "Seen on the past exam",
+      points: [
+        "\"Network of web pages found using a link address\" = the **Web**, NOT the Internet. The Internet's process **does** start by entering a website.",
+        "**ARPANET** = the standard for military networking. **PhoneNet** (1982) linked ARPANET and Telenet for worldwide email.",
+        "**Internet (dot-com) bubble**: investors funded Internet startups hoping for massive profits.",
+        "Advice: misinformation → **fact-check**; misunderstanding → **re-think before sending**; fatigue → **observed amount of time**; over-reliance → **focused learning and supervision**.",
+        "Disk and cassette players were **replaced**, not created, by the web. Streaming = **entertainment**, not communication.",
+        "Trap: online learning platforms were NOT made difficult. Students becoming too **reliant** IS true.",
       ],
     },
   ],
@@ -193,6 +293,17 @@ export const notes: Record<Topic, NoteSection[]> = {
         "**Mesh**: many paths. **Fully meshed** = a direct path to every device; **partially meshed** = multiple paths but not all direct.",
       ],
     },
+    {
+      title: "Seen on the past exam",
+      points: [
+        "**Ethernet replaced token ring**, NOT star topology.",
+        "\"Set of rules for users to exchange information\" = **protocol**, NOT computer networking.",
+        "Layers: **Presentation** = converts codes, compression and encryption. **Network** = combines segments into packets. **Transport** = message integrity. **Data link** = MAC addressing. **Application** = records a message and identifies the info needed.",
+        "**Switch** = best for interconnecting devices. **Wireless router** = modem + router, radio frequency. **Cable modem** = needs a splitter. **Server** = databases, email, shared files.",
+        "**User mobility** is a wireless advantage. **Security issues** is a wireless disadvantage.",
+        "**Partially meshed** = multiple paths. **Fully meshed** = a direct path from every device to every other.",
+      ],
+    },
   ],
   "06": [
     {
@@ -234,6 +345,16 @@ export const notes: Record<Topic, NoteSection[]> = {
         "**Lesser productivity**: staff stay idle. Fix: **backup network and backup ISP**.",
         "**Damaged reputation**: seen as negligence and bad management. Fix: maintain systems and reassure everyone.",
         "**Legal repercussions**: missed deliverables. Fix: **alert every concerned party** right away.",
+      ],
+    },
+    {
+      title: "Seen on the past exam",
+      points: [
+        "A VPN does **not only** change the IP address; it also encrypts traffic.",
+        "**WPA3** filters at the **entry** and offers **forward** (not backward) secrecy.",
+        "**HIDS** = traffic in and out of the **host** only. **IDS** = monitors the network for malicious activity. Signature-based and machine learning = **Network IDS**.",
+        "**Revenue loss** happens even with a **few minutes** of downtime. **Network backup** = quick resolution. Legal repercussions = **crucial outputs at risk**. Maintenance cost = **replacing devices**.",
+        "Damaged reputation → **assure clients** that security is in place. Browser security → **check reviews and security features**.",
       ],
     },
   ],
