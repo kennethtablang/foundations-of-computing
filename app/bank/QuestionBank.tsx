@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { SearchIcon } from "@/components/Icons";
-import { questions } from "@/data/questions";
-import { EXAM_TITLES, EXAMS, TOPICS, type ExamName, type Kind, type Level, type Topic } from "@/data/types";
+import Rich, { QText } from "@/components/Rich";
+import { useSubject } from "@/components/SubjectProvider";
+import { EXAM_TITLES, type ExamName, type Kind, type Level, type Question, type Topic } from "@/data/types";
 import { seededShuffle } from "@/lib/shuffle";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -11,17 +12,23 @@ const LEVEL_LABEL: Record<Level, string> = { easy: "Easy", medium: "Medium", har
 
 // Choice order is fixed per question (seeded) so the answer isn't always "A".
 // Past-exam items keep the order printed on the paper.
-const prepared = questions.map((q) => {
-  const choices = q.src ? [...q.src.choices] : seededShuffle([q.a, ...q.w], q.id);
-  return { q, choices, answer: choices.indexOf(q.a) };
-});
+const prepare = (questions: Question[]) =>
+  questions.map((q) => {
+    const choices = q.src ? [...q.src.choices] : seededShuffle([q.a, ...q.w], q.id);
+    return { q, choices, answer: choices.indexOf(q.a) };
+  });
 
 export default function QuestionBank() {
+  const { subject: subj } = useSubject();
+  const prepared = useMemo(() => prepare(subj.questions), [subj]);
   const [search, setSearch] = useState("");
-  const [topic, setTopic] = useState<Topic | "all">("all");
+  const [pickedTopic, setTopic] = useState<Topic | "all">("all");
+  const topic = pickedTopic === "all" || subj.topicIds.includes(pickedTopic) ? pickedTopic : "all";
   const [level, setLevel] = useState<Level | "all">("all");
   const [kind, setKind] = useState<Kind | "all">("all");
-  const [source, setSource] = useState<ExamName | "past" | "practice" | "all">("all");
+  const [pickedSource, setSource] = useState<ExamName | "past" | "practice" | "all">("all");
+  const papers = subj.papers.map((p) => p.exam);
+  const source = ["all", "past", "practice", ...papers].includes(pickedSource) ? pickedSource : "all";
   const [showAll, setShowAll] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
 
@@ -35,7 +42,7 @@ export default function QuestionBank() {
         (source === "all" || (source === "practice" ? !q.src : source === "past" ? !!q.src : q.src?.exam === source)) &&
         (!s || q.q.toLowerCase().includes(s) || q.a.toLowerCase().includes(s) || q.w.some((w) => w.toLowerCase().includes(s))),
     );
-  }, [search, topic, level, kind, source]);
+  }, [prepared, search, topic, level, kind, source]);
 
   const toggle = (id: string) =>
     setOpen((prev) => {
@@ -54,14 +61,14 @@ export default function QuestionBank() {
       </div>
 
       <div className="chips">
-        {(["all", "past", ...EXAMS, "practice"] as const).map((s) => (
+        {(["all", "past", ...papers, "practice"] as const).map((s) => (
           <button key={s} className="chip" aria-pressed={source === s} onClick={() => setSource(s)}>
             {s === "all" ? "All sources" : s === "past" ? "All past exams" : s === "practice" ? "Practice only" : `${EXAM_TITLES[s]} paper`}
           </button>
         ))}
       </div>
       <div className="chips">
-        {(["all", ...TOPICS] as const).map((t) => (
+        {(["all", ...subj.topicIds] as const).map((t) => (
           <button key={t} className="chip" aria-pressed={topic === t} onClick={() => setTopic(t)}>
             {t === "all" ? "All handouts" : `Handout ${t}`}
           </button>
@@ -99,7 +106,7 @@ export default function QuestionBank() {
                 <span className="badge badge-kind">{q.kind === "situational" ? "Situational" : "Factual"}</span>
                 {q.src && <span className="badge badge-exam">{EXAM_TITLES[q.src.exam]} #{q.src.no}</span>}
               </div>
-              <p className="qtext" style={{ fontSize: 16.5 }}>{q.q}</p>
+              <QText text={q.q} className="qtext" style={{ fontSize: 16.5 }} />
               <ol>
                 {choices.map((c, i) => (
                   <li key={i} className={reveal && i === answer ? "ans" : ""}>
@@ -110,7 +117,7 @@ export default function QuestionBank() {
               {reveal ? (
                 <p className="small" style={{ margin: "10px 2px 0", lineHeight: 1.45 }}>
                   <strong style={{ color: "var(--green)" }}>Answer: {LETTERS[answer]}.</strong>{" "}
-                  <span className="muted">{q.why}</span>
+                  <span className="muted"><Rich text={q.why} /></span>
                 </p>
               ) : (
                 <p className="muted small" style={{ margin: "10px 2px 0" }}>Tap to show answer</p>

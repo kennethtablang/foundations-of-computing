@@ -2,15 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ShuffleIcon } from "@/components/Icons";
-import { flashcards, type Flashcard } from "@/data/flashcards";
-import { TOPICS, type Topic } from "@/data/types";
+import { useSubject } from "@/components/SubjectProvider";
+import type { Flashcard } from "@/data/flashcards";
+import type { Topic } from "@/data/types";
 import { shuffle } from "@/lib/shuffle";
-import { KEYS, load, save } from "@/lib/storage";
+import { load, save, subjectKey } from "@/lib/storage";
 
 type Filter = "all" | Topic;
 const keyOf = (c: Flashcard) => `${c.topic}:${c.front}`;
 
 export default function FlashcardDeck() {
+  const { subject } = useSubject();
+  const flashcards = subject.flashcards;
+  const knownKey = subjectKey(subject.id, "knownCards");
   const [filter, setFilter] = useState<Filter>("all");
   const [onlyLearning, setOnlyLearning] = useState(false);
   const [order, setOrder] = useState<Flashcard[]>(flashcards);
@@ -19,7 +23,14 @@ export default function FlashcardDeck() {
   const [known, setKnown] = useState<string[]>([]);
   const touchX = useRef<number | null>(null);
 
-  useEffect(() => setKnown(load<string[]>(KEYS.known, [])), []);
+  // Load this subject's progress and start a fresh deck whenever the subject changes.
+  useEffect(() => {
+    setKnown(load<string[]>(knownKey, []));
+    setOrder(flashcards);
+    setFilter("all");
+    setIndex(0);
+    setFlipped(false);
+  }, [knownKey, flashcards]);
 
   const deck = useMemo(
     () =>
@@ -45,7 +56,7 @@ export default function FlashcardDeck() {
     const k = keyOf(card);
     const next = isKnown ? Array.from(new Set([...known, k])) : known.filter((x) => x !== k);
     setKnown(next);
-    save(KEYS.known, next);
+    save(knownKey, next);
     go(1);
   };
 
@@ -59,7 +70,7 @@ export default function FlashcardDeck() {
   return (
     <>
       <div className="glass segmented" role="group" aria-label="Topic">
-        {(["all", ...TOPICS] as const).map((f) => (
+        {(["all", ...subject.topicIds] as const).map((f) => (
           <button key={f} aria-pressed={filter === f} onClick={() => reset(f)}>
             {f === "all" ? "All" : f}
           </button>

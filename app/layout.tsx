@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { SubjectProvider } from "@/components/SubjectProvider";
 import TabBar from "@/components/TabBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "IT Reviewer",
-  description: "Final exam reviewer for IT2221: flashcards, notes, past exam papers, and 765 practice questions for Handouts 01 to 08.",
+  description: "Final exam reviewer for IT2221 Foundations of Computing and IT2402 Introduction to Java: flashcards, notes, past exam papers, and practice exams.",
   appleWebApp: { capable: true, title: "IT Reviewer", statusBarStyle: "black-translucent" },
 };
 
@@ -25,8 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="wallpaper" aria-hidden="true">
           <span /><span /><span /><span /><span />
         </div>
-        {children}
-        <TabBar />
+        <SubjectProvider>
+          {children}
+          <TabBar />
+        </SubjectProvider>
       </body>
     </html>
   );

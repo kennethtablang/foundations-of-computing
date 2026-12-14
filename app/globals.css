@@ -216,6 +216,26 @@ button.list-item {
 }
 button.list-item + button.list-item { border-top: 0.5px solid var(--separator); }
 .badge-exam { background: rgba(255, 149, 0, 0.16); color: var(--orange); }
+
+/* Subject switcher */
+.subject-switch { margin: 4px 0 18px; }
+.subject-switch button { font-size: 14px; }
+.subject-switch .code { font-size: 11px; font-weight: 600; opacity: 0.6; margin-right: 2px; font-variant-numeric: tabular-nums; }
+
+/* Code in questions, explanations and notes */
+.code-block {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; overflow-x: auto;
+  background: rgba(0, 0, 0, 0.06); border: 0.5px solid var(--separator);
+  font: 500 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre;
+}
+.inline-code {
+  padding: 1px 5px; border-radius: 6px; background: rgba(0, 0, 0, 0.06);
+  font: 500 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .code-block, :root:not([data-theme="light"]) .inline-code { background: rgba(255, 255, 255, 0.08); }
+}
+:root[data-theme="dark"] .code-block, :root[data-theme="dark"] .inline-code { background: rgba(255, 255, 255, 0.08); }
 .chev { color: var(--text-3); font-size: 22px; font-weight: 400; }
 
 .app-icon {

@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, CloseIcon, ExamIcon, ListIcon } from "@/components/Icons";
-import { pastExams, pastExamsBy } from "@/data/past-exams";
-import { bankQuestions, questions } from "@/data/questions";
-import { EXAM_TITLES, EXAM_TOPICS, EXAMS, TOPICS, type ExamName, type Kind, type Level, type Question, type Topic } from "@/data/types";
+import Rich, { QText } from "@/components/Rich";
+import { useSubject } from "@/components/SubjectProvider";
+import SubjectSwitch from "@/components/SubjectSwitch";
+import type { Subject } from "@/data/subjects";
+import { EXAM_TITLES, type ExamName, type Kind, type Level, type Question, type Topic } from "@/data/types";
 import { shuffle } from "@/lib/shuffle";
-import { KEYS, load, save, type Attempt } from "@/lib/storage";
+import { KEYS, load, save, subjectKey, type Attempt } from "@/lib/storage";
 
 type LevelOpt = Level | "mixed";
 type TopicOpt = Topic | "both";
@@ -31,8 +33,8 @@ const DEFAULTS: Settings = { topic: "both", level: "mixed", kind: "all", count: 
 const LETTERS = ["A", "B", "C", "D"];
 const LEVEL_LABEL: Record<LevelOpt, string> = { mixed: "Mixed", easy: "Easy", medium: "Medium", hard: "Hard" };
 
-function filterPool(s: Settings) {
-  return questions.filter(
+function filterPool(subject: Subject, s: Settings) {
+  return subject.questions.filter(
     (q) =>
       (s.topic === "both" || q.topic === s.topic) &&
       (s.level === "mixed" || q.level === s.level) &&
@@ -49,28 +51,16 @@ function build(pool: Question[], count: number): Item[] {
 }
 
 /** A past paper exactly as printed: same item order, same A–D letters. */
-function buildPaper(exam: ExamName): Item[] {
-  return pastExamsBy[exam].map((q) => {
+function buildPaper(subject: Subject, exam: ExamName): Item[] {
+  return (subject.pastExamsBy[exam] ?? []).map((q) => {
     const choices = [...q.src!.choices];
     return { q, choices, answer: choices.indexOf(q.a) };
   });
 }
 
-/**
- * Final exam mock, 35 items like the real papers: the final covers Handouts 07–08
- * plus all past topics, so about half is 07–08 and half is review.
- */
-const FINAL_MIX: { take: number; from: (q: Question) => boolean }[] = [
-  { take: 9, from: (q) => !q.src && q.topic === "07" },
-  { take: 9, from: (q) => !q.src && q.topic === "08" },
-  ...EXAMS.map((e) => ({ take: 3, from: (q: Question) => q.src?.exam === e })),
-  ...(["03", "04", "05", "06"] as const).map((t) => ({ take: 2, from: (q: Question) => !q.src && q.topic === t })),
-];
-const FINAL_SIZE = FINAL_MIX.reduce((n, m) => n + m.take, 0);
-
-function buildFinal(): Item[] {
-  const all = [...pastExams, ...bankQuestions];
-  const picked = FINAL_MIX.flatMap((m) => shuffle(all.filter(m.from)).slice(0, m.take));
+/** Final exam mock, 35 items like the real papers, mixed as the subject's finalMix says. */
+function buildFinal(subject: Subject): Item[] {
+  const picked = subject.finalMix.flatMap((m) => shuffle(subject.questions.filter(m.from)).slice(0, m.take));
   return build(picked, 0);
 }
 
@@ -89,6 +79,8 @@ function Segmented<T extends string | number>({
 }
 
 export default function ExamRunner() {
+  const { subject } = useSubject();
+  const settingsKey = subjectKey(subject.id, "examSettings");
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
   const [items, setItems] = useState<Item[] | null>(null);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
@@ -97,13 +89,20 @@ export default function ExamRunner() {
   const [onlyWrong, setOnlyWrong] = useState(false);
   const [label, setLabel] = useState<string>("custom");
 
-  useEffect(() => setSettings({ ...DEFAULTS, ...load<Partial<Settings>>(KEYS.examSettings, {}) }), []);
+  // Each subject keeps its own settings; switching subject also leaves any exam in progress.
+  useEffect(() => {
+    const saved = { ...DEFAULTS, ...load<Partial<Settings>>(settingsKey, {}) };
+    if (saved.topic !== "both" && !subject.topicIds.includes(saved.topic)) saved.topic = "both";
+    setSettings(saved);
+    setItems(null);
+  }, [settingsKey, subject]);
 
-  const pool = useMemo(() => filterPool(settings), [settings]);
+  const pool = useMemo(() => filterPool(subject, settings), [subject, settings]);
+  const finalSize = subject.finalMix.reduce((n, m) => n + m.take, 0);
   const update = (patch: Partial<Settings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
-    save(KEYS.examSettings, next);
+    save(settingsKey, next);
   };
 
   const start = (list: Item[], what = settings.topic as string) => {
@@ -119,7 +118,7 @@ export default function ExamRunner() {
   const finish = () => {
     if (!items) return;
     const score = items.reduce((n, it, i) => n + (answers[i] === it.answer ? 1 : 0), 0);
-    const attempt: Attempt = { date: Date.now(), score, total: items.length, level: settings.level, topic: label };
+    const attempt: Attempt = { date: Date.now(), score, total: items.length, level: settings.level, topic: label, subject: subject.id };
     save(KEYS.attempts, [attempt, ...load<Attempt[]>(KEYS.attempts, [])].slice(0, 50));
     setFinished(true);
     window.scrollTo({ top: 0 });
@@ -131,7 +130,8 @@ export default function ExamRunner() {
     return (
       <>
         <h1 className="large-title">Exam Training</h1>
-        <p className="subtitle">Get ready for the finals: Handouts 07–08 plus everything from the past exams.</p>
+        <SubjectSwitch />
+        <p className="subtitle">Get ready for the finals: {subject.finalTopics}.</p>
 
         <div className="section-label">Mode</div>
         <Segmented label="Mode" value={settings.mode} onChange={(mode) => update({ mode })}
@@ -144,20 +144,20 @@ export default function ExamRunner() {
 
         <div className="section-label">Final exam prep</div>
         <div className="glass list">
-          <button className="list-item" onClick={() => start(buildFinal(), "final")}>
+          <button className="list-item" onClick={() => start(buildFinal(subject), "final")}>
             <span className="app-icon" style={{ background: "linear-gradient(160deg,#ff6482,#ff2d55)" }}><ExamIcon /></span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 600, fontSize: 17 }}>Final Exam Mock</div>
-              <div className="muted small">{FINAL_SIZE} items · half Handouts 07–08, half past topics and real past-exam items</div>
+              <div className="muted small">{finalSize} items · {subject.finalTopics}, with real past-exam items</div>
             </span>
             <span className="chev">›</span>
           </button>
-          {EXAMS.map((e) => (
-            <button key={e} className="list-item" onClick={() => start(buildPaper(e), e)}>
+          {subject.papers.map(({ exam: e, covers }) => (
+            <button key={e} className="list-item" onClick={() => start(buildPaper(subject, e), e)}>
               <span className="app-icon" style={{ background: "linear-gradient(160deg,#ffcc00,#ff9500)" }}><ListIcon /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 17 }}>{EXAM_TITLES[e]} paper</div>
-                <div className="muted small">35 items as printed · {EXAM_TOPICS[e]}</div>
+                <div className="muted small">{subject.pastExamsBy[e]?.length} items as printed · {covers}</div>
               </span>
               <span className="chev">›</span>
             </button>
@@ -166,7 +166,7 @@ export default function ExamRunner() {
 
         <div className="section-label" style={{ marginTop: 28 }}>Custom practice · Handout</div>
         <Segmented label="Handout" value={settings.topic} onChange={(topic) => update({ topic })}
-          options={[{ v: "both" as TopicOpt, t: "All" }, ...TOPICS.map((v) => ({ v, t: v }))]} />
+          options={[{ v: "both" as TopicOpt, t: "All" }, ...subject.topicIds.map((v) => ({ v, t: v }))]} />
 
         <div className="section-label">Difficulty</div>
         <Segmented label="Difficulty" value={settings.level} onChange={(level) => update({ level })}
@@ -179,10 +179,8 @@ export default function ExamRunner() {
         <div className="section-label">Number of questions</div>
         <Segmented label="Number of questions" value={settings.count} onChange={(count) => update({ count })}
           options={[10, 20, 30, 50, 0].map((v) => ({ v, t: v === 0 ? "All" : String(v) }))} />
-        {(settings.topic === "01" || settings.topic === "02") && (
-          <p className="muted small" style={{ margin: "8px 16px 0", lineHeight: 1.4 }}>
-            Handouts 01–02 aren't in the materials, so their questions come from the Prelim paper.
-          </p>
+        {settings.topic !== "both" && subject.topicNote[settings.topic] && (
+          <p className="muted small" style={{ margin: "8px 16px 0", lineHeight: 1.4 }}>{subject.topicNote[settings.topic]}</p>
         )}
 
         <div className="glass hero" style={{ marginTop: 24 }}>
@@ -263,7 +261,7 @@ export default function ExamRunner() {
                     {answers[i] === it.answer ? "Correct" : answers[i] === null ? "Skipped" : "Wrong"}
                   </span>
                 </div>
-                <p className="qtext" style={{ fontSize: 16 }}>{it.q.q}</p>
+                <QText text={it.q.q} className="qtext" style={{ fontSize: 16 }} />
                 <ol>
                   {it.choices.map((c, ci) => (
                     <li key={ci} className={ci === it.answer ? "ans" : ""}
@@ -272,7 +270,7 @@ export default function ExamRunner() {
                     </li>
                   ))}
                 </ol>
-                <p className="muted small" style={{ margin: "10px 2px 0", lineHeight: 1.45 }}>{it.q.why}</p>
+                <p className="muted small" style={{ margin: "10px 2px 0", lineHeight: 1.45 }}><Rich text={it.q.why} /></p>
               </article>
             );
           })}
@@ -316,7 +314,7 @@ export default function ExamRunner() {
           <span className="badge badge-topic">Handout {it.q.topic}</span>
           {srcLabel(it.q) && <span className="badge badge-exam">{srcLabel(it.q)}</span>}
         </div>
-        <p className="qtext">{it.q.q}</p>
+        <QText text={it.q.q} className="qtext" />
       </section>
 
       <div className="stack" style={{ marginTop: 14 }} role="radiogroup" aria-label="Choices">
@@ -340,7 +338,7 @@ export default function ExamRunner() {
       {revealed && (
         <div className={`glass explain fade-in ${picked === it.answer ? "ok" : "no"}`} style={{ marginTop: 14 }}>
           <b>{picked === it.answer ? "Correct!" : `Not quite. The answer is ${LETTERS[it.answer]}.`}</b>
-          {it.q.why}
+          <Rich text={it.q.why} />
         </div>
       )}
 

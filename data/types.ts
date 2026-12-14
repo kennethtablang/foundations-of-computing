@@ -1,4 +1,5 @@
-export type Topic = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08";
+/** A handout number within a subject, such as "03". */
+export type Topic = string;
 export type Level = "easy" | "medium" | "hard";
 export type Kind = "factual" | "situational";
 export type ExamName = "prelim" | "midterm" | "prefinal";
@@ -8,6 +9,7 @@ export interface Question {
   topic: Topic;
   level: Level;
   kind: Kind;
+  /** Question text. Anything after the first newline is shown as a code block. */
   q: string;
   /** The correct answer. */
   a: string;
@@ -19,29 +21,10 @@ export interface Question {
   src?: { exam: ExamName; no: number; choices: [string, string, string, string] };
 }
 
-export const TOPIC_TITLES: Record<Topic, string> = {
-  "01": "History of Numbers and Computing",
-  "02": "Computing Today: Impact and Trends",
-  "03": "The Everchanging Computers",
-  "04": "The Power of the Web and the Internet",
-  "05": "The Vast Network",
-  "06": "When the Network and Internet Fails",
-  "07": "The Future of Computing",
-  "08": "The Challenges in Computing",
-};
-
-export const TOPICS = Object.keys(TOPIC_TITLES) as Topic[];
-
 export const EXAM_TITLES: Record<ExamName, string> = {
   prelim: "Prelim",
   midterm: "Midterm",
   prefinal: "Pre-final",
-};
-
-export const EXAM_TOPICS: Record<ExamName, string> = {
-  prelim: "Handouts 01–02",
-  midterm: "Handouts 03–04",
-  prefinal: "Handouts 05–06",
 };
 
 export const EXAMS = Object.keys(EXAM_TITLES) as ExamName[];

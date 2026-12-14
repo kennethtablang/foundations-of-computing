@@ -22,10 +22,15 @@ export interface Attempt {
   total: number;
   level: string;
   topic: string;
+  /** Missing on attempts saved before the Java subject was added; those are IT2221. */
+  subject?: string;
 }
 
 export const KEYS = {
   attempts: "foc.attempts",
-  known: "foc.knownCards",
-  examSettings: "foc.examSettings",
+  subject: "it.subject",
 };
+
+/** Per-subject keys. IT2221 keeps its original keys so saved progress carries over. */
+export const subjectKey = (subject: string, name: "knownCards" | "examSettings") =>
+  subject === "foc" ? `foc.${name}` : `${subject}.${name}`;
